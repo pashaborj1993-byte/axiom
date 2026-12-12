@@ -1,8 +1,30 @@
 # Axiom
 
-Daily practice for how AI works. Short lessons sit on a winding path, a placement quiz picks where you start, and an account keeps the streak.
+**Daily practice for how AI works.**
 
-Quill, a pine bird in a paper cap, walks the path with you.
+Axiom is a bite-sized learning app that teaches the mechanisms behind AI, from "what is a model" to evals, guardrails and open weights. A twelve-question placement quiz picks where you start, short lessons sit on a winding path, and an account keeps the streak. Quill, a pine bird in a paper cap, walks the path with you.
+
+[![Open the live app](https://img.shields.io/badge/Open-live%20app-0F7B6C?style=for-the-badge)](https://palm-brick-terra-lilac.grok.me)
+[![CI](https://github.com/pashaborj1993-byte/axiom/actions/workflows/ci.yml/badge.svg)](https://github.com/pashaborj1993-byte/axiom/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React%2019-20232A?logo=react&logoColor=61DAFB)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%204-06B6D4?logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Postgres-4169E1?logo=postgresql&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Android%20%2B%20iOS-Capacitor-119EFF?logo=capacitor&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+![Sign-up, placement quiz, a placement question and the lesson path](docs/images/overview.png)
+
+## Highlights
+
+- **51 lessons in 8 units**, five exercise types, and an explanation on every answer
+- **Placement quiz** that skips what you already know (beginner, intermediate or advanced start)
+- **Game loop:** streaks, hearts, XP, gems, crowns, streak shields and side campaigns
+- **Three languages:** English, French and Persian (right to left)
+- **Workspaces for companies:** invite codes, an admin desk for learners, roles and placements, and an editable question bank
+- **Field notes:** dated claims with an https source, so facts that change are versioned instead of baked into lessons
+- **Installable everywhere:** home-screen web app, plus Android and iOS shells built with Capacitor
+- **CI on every push:** typecheck, tests and a production build
 
 ## What you do
 
@@ -139,3 +161,11 @@ Without those secrets the checks still run, and the deploy step waits. Migration
 | `npm test` | Unit tests |
 | `npm run mobile:sync` | Copy the phone shell into the Android and iOS projects |
 | `npm run lint` | Lint |
+
+## Author
+
+Built by **Pasha** ([@pashaborj1993-byte](https://github.com/pashaborj1993-byte)). I build learning products, AI tools and full-stack apps. Open to freelance work: reach out through my GitHub profile.
+
+## License
+
+[MIT](LICENSE)
