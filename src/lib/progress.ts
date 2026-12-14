@@ -84,6 +84,17 @@ type CampaignOutcome = {
   streakLine: string;
 };
 
+type LabOutcome = {
+  xp: number;
+  gems: number;
+  score: number;
+  best: number;
+  passed: boolean;
+  firstClear: boolean;
+  streak: number;
+  streakLine: string;
+};
+
 type Actions = {
   sync: () => void;
   setName: (name: string) => void;
@@ -110,6 +121,14 @@ type Actions = {
     passAt: number;
     grantsShield?: boolean;
   }) => CampaignOutcome;
+  finishLab: (input: {
+    key: string;
+    score: number;
+    rounds: number;
+    rewardXp: number;
+    rewardGems: number;
+    passAt: number;
+  }) => LabOutcome;
   applyServer: (row: LearnerSnapshot | null, userId: string) => void;
   reset: () => void;
 };
@@ -464,6 +483,48 @@ export const useProgress = create<Data & Actions>()(
           accuracy,
           passed,
           shieldAwarded,
+          streak: streak.streak,
+          streakLine: streakLine(streak.grew, streak.streak, streak.usedShield),
+        };
+      },
+      finishLab: ({ key, score, rounds, rewardXp, rewardGems, passAt }) => {
+        get().sync();
+        const data = get();
+        const today = localDateKey();
+        const clamped = Math.max(0, Math.min(100, Math.round(score)));
+        const prev = data.campaigns[key];
+        const prevBest = prev?.accuracy ?? -1;
+        const passed = clamped >= passAt;
+        const firstClear = passed && prevBest < passAt;
+        const full = Math.round((rewardXp * clamped) / 100);
+        const xp = prev ? Math.max(5, Math.round(full / 2)) : Math.max(5, full);
+        const gems = firstClear ? rewardGems : 0;
+        const best = Math.max(prevBest, clamped);
+        const streak = touchStreak(data, today);
+        const correct = Math.round((clamped / 100) * rounds);
+        set({
+          xp: data.xp + xp,
+          todayXp: data.todayXp + xp,
+          todayDate: today,
+          gems: data.gems + gems,
+          shields: streak.shields,
+          streak: streak.streak,
+          longestStreak: streak.longestStreak,
+          lastPracticeDate: streak.lastPracticeDate,
+          campaigns: {
+            ...data.campaigns,
+            [key]: { accuracy: best, at: new Date().toISOString() },
+          },
+          correctCount: data.correctCount + correct,
+          attemptCount: data.attemptCount + rounds,
+        });
+        return {
+          xp,
+          gems,
+          score: clamped,
+          best,
+          passed,
+          firstClear,
           streak: streak.streak,
           streakLine: streakLine(streak.grew, streak.streak, streak.usedShield),
         };

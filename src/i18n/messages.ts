@@ -14,6 +14,7 @@ export function localeId(value: unknown): Locale {
 const en = {
   learn: "Learn",
   drill: "Drill",
+  lab: "Lab",
   you: "You",
   start: "Start",
   check: "Check",
@@ -96,6 +97,7 @@ const en = {
 const fr: typeof en = {
   learn: "Apprendre",
   drill: "Réviser",
+  lab: "Labo",
   you: "Vous",
   start: "Commencer",
   check: "Vérifier",
@@ -178,6 +180,7 @@ const fr: typeof en = {
 const fa: typeof en = {
   learn: "یادگیری",
   drill: "تمرین",
+  lab: "آزمایشگاه",
   you: "شما",
   start: "شروع",
   check: "بررسی",

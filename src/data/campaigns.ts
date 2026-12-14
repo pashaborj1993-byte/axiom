@@ -1,5 +1,6 @@
 import { getUnitOf, lessons, units } from "./curriculum";
 import type { Exercise } from "./types";
+import { isLabKey } from "./labs";
 import { isoWeekKey, isWeekend } from "../lib/format";
 import { pickN } from "../lib/seed";
 import type { Track } from "./placement";
@@ -160,6 +161,7 @@ export function campaignKey(def: CampaignDef, now = new Date()) {
 
 export function campaignAllowed(id: string) {
   if (campaigns.some((item) => item.id === id)) return true;
+  if (isLabKey(id)) return true;
   const [base, week] = id.split(":");
   return Boolean(base && week && /^\d{4}-W\d{2}$/.test(week) && campaigns.some((item) => item.weekend && item.id === base));
 }

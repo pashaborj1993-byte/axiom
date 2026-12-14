@@ -1,4 +1,6 @@
 import { tally } from "@/data/curriculum";
+import { labStats } from "@/data/labs";
+import { RankCard } from "@/components/lab-view";
 import { WorkspaceCard } from "@/components/workspace-card";
 import { trackCopy, type Track } from "@/data/placement";
 import { Companion } from "@/components/companion";
@@ -41,7 +43,10 @@ export function ProfileView({ onRetake }: { onRetake: () => void }) {
   const perfect = useProgress((state) => state.perfectLessons);
   const character = useProgress((state) => state.character);
   const setCharacter = useProgress((state) => state.setCharacter);
-  const campaignCount = useProgress((state) => Object.keys(state.campaigns).length);
+  const campaignCount = useProgress(
+    (state) => Object.keys(state.campaigns).filter((key) => !key.startsWith("lab-")).length,
+  );
+  const labs = labStats(useProgress((state) => state.campaigns));
   const t = useT();
   const stats = tally({ crowns, placed });
   const accuracy = attempts === 0 ? 0 : Math.round((correct / attempts) * 100);
@@ -68,6 +73,8 @@ export function ProfileView({ onRetake }: { onRetake: () => void }) {
           </span>
         </p>
       ) : null}
+
+      <RankCard className="mt-4" />
 
       <LanguagePicker />
       <ThemePicker />
@@ -111,6 +118,8 @@ export function ProfileView({ onRetake }: { onRetake: () => void }) {
         <Stat label="Shields" value={String(shields)} />
         <Stat label="Free passes" value={level === "beginner" ? String(grace) : "—"} />
         <Stat label="Campaigns" value={String(campaignCount)} />
+        <Stat label="Labs cleared" value={`${labs.cleared}/${labs.total}`} />
+        <Stat label="Lab stars" value={`${labs.stars}/${labs.maxStars}`} />
         <Stat label="Perfect runs" value={String(perfect)} />
         <Stat label="Answered" value={String(attempts)} />
       </dl>

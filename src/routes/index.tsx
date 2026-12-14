@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LearnerGate } from "@/components/learner-gate";
+import { LabSession, LabView } from "@/components/lab-view";
 import { LessonPlayer, type RoundSummary } from "@/components/lesson-player";
 import { PathView } from "@/components/path-view";
 import { Placement } from "@/components/placement";
@@ -8,6 +9,7 @@ import { PracticeView, makeDrill, type DrillSession } from "@/components/practic
 import { ProfileView } from "@/components/profile-view";
 import { Shell, type TabId } from "@/components/shell";
 import type { CampaignPlay } from "@/data/campaigns";
+import type { LabId } from "@/data/labs";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import type { Graded } from "@/lib/progress";
 import { useProgress } from "@/lib/progress";
@@ -22,7 +24,8 @@ type PlaySession = DrillSession | CampaignPlay;
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): HomeSearch => {
-    const tab = search.tab === "practice" || search.tab === "you" ? search.tab : "path";
+    const tab =
+      search.tab === "practice" || search.tab === "lab" || search.tab === "you" ? search.tab : "path";
     const focus = typeof search.focus === "string" ? search.focus.slice(0, 80) : undefined;
     const drill = search.drill === "repair" ? "repair" : undefined;
     return { tab, focus, drill };
@@ -44,6 +47,7 @@ function HomeReady() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const [session, setSession] = useState<PlaySession | null>(null);
+  const [lab, setLab] = useState<LabId | null>(null);
   const [phase, setPhase] = useState<"quiz" | "app">(() =>
     useProgress.getState().onboarded ? "app" : "quiz",
   );
@@ -66,6 +70,10 @@ function HomeReady() {
         onFinished={() => setPhase("app")}
       />
     );
+  }
+
+  if (lab) {
+    return <LabSession key={lab} id={lab} onExit={() => setLab(null)} />;
   }
 
   if (session) {
@@ -91,6 +99,7 @@ function HomeReady() {
     >
       {search.tab === "path" ? <PathView focus={search.focus} onPlay={setSession} /> : null}
       {search.tab === "practice" ? <PracticeView onStart={setSession} /> : null}
+      {search.tab === "lab" ? <LabView onPlay={setLab} /> : null}
       {search.tab === "you" ? <ProfileView onRetake={() => setPhase("quiz")} /> : null}
     </Shell>
   );
