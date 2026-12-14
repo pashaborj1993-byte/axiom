@@ -77,7 +77,7 @@ export function labKey(id: LabId) {
 }
 
 export function isLabKey(key: string) {
-  return LABS.some((lab) => labKey(lab.id) === key);
+  return key === "lab-daily" || key === "lab-boss" || LABS.some((lab) => labKey(lab.id) === key);
 }
 
 export function getLab(id: string) {
@@ -163,6 +163,7 @@ export type AchievementInput = {
   labsCleared: number;
   labStars: number;
   unitsMastered: number;
+  bossBeaten?: boolean;
 };
 
 export type Achievement = { id: string; title: string; detail: string; earned: boolean };
@@ -184,6 +185,7 @@ export function achievements(input: AchievementInput): Achievement[] {
     { id: "explorer", title: "Side quests", detail: "Finish five campaigns.", earned: input.campaigns >= 5 },
     { id: "hoard", title: "Gem hoard", detail: "Hold 500 gems.", earned: input.gems >= 500 },
     { id: "scientist", title: "Lab scientist", detail: "Clear all five labs.", earned: input.labsCleared >= LABS.length },
+    { id: "slayer", title: "Hydra slayer", detail: "Defeat the lab boss.", earned: Boolean(input.bossBeaten) },
     {
       id: "all-stars",
       title: "All stars",
@@ -749,4 +751,165 @@ export function scoreGrounding(round: GroundingRound, flagged: number[]) {
     if (flaggedIt === !claim.supported) right += 1;
   });
   return Math.round((right / round.claims.length) * 100);
+}
+
+/* ------------------------------------------------------------------ */
+/* Daily lab and boss                                                  */
+/* ------------------------------------------------------------------ */
+
+export const DAILY_KEY = "lab-daily";
+export const BOSS_KEY = "lab-boss";
+export const DAILY_BONUS = { xp: 25, gems: 10 };
+
+/** The lab of the day, the same for everyone on a given date. Only open labs qualify. */
+export function dailyLab(dateKey: string, records: Records): LabId {
+  const open = LABS.filter((lab) => labUnlocked(lab.id, records));
+  const pool = open.length > 0 ? open : [LABS[0]!];
+  let h = 0;
+  for (let i = 0; i < dateKey.length; i++) h = (Math.imul(h, 31) + dateKey.charCodeAt(i)) >>> 0;
+  return pool[h % pool.length]!.id;
+}
+
+export function bossUnlocked(records: Records) {
+  return LABS.every((lab) => (records[labKey(lab.id)]?.accuracy ?? -1) >= lab.passAt);
+}
+
+export const BOSS = {
+  name: "The Hallucination Hydra",
+  hp: 100,
+  lives: 3,
+  seconds: 15,
+  rewardXp: 100,
+  rewardGems: 50,
+  passAt: 70,
+};
+
+export type BossQuestion = {
+  id: string;
+  kind: string;
+  context?: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explain: string;
+};
+
+const TEMPERATURE_FACTS: BossQuestion[] = [
+  {
+    id: "t-flat",
+    kind: "Temperature",
+    prompt: "Which temperature spreads the odds more evenly across words?",
+    options: ["0.2", "2.0"],
+    answer: "2.0",
+    explain: "Above 1 flattens the odds. Below 1 sharpens them.",
+  },
+  {
+    id: "t-fact",
+    kind: "Temperature",
+    prompt: "You need the same factual answer every time. Which dial setting?",
+    options: ["Low", "High"],
+    answer: "Low",
+    explain: "Low temperature keeps the model on its most likely answer.",
+  },
+  {
+    id: "t-know",
+    kind: "Temperature",
+    prompt: "Does raising the temperature give the model new knowledge?",
+    options: ["Yes", "No"],
+    answer: "No",
+    explain: "It only reshapes odds the model already has.",
+  },
+];
+
+const NEURON_FACTS: BossQuestion[] = [
+  {
+    id: "n-holdout",
+    kind: "Training",
+    prompt: "Training accuracy 98%, holdout accuracy 61%. What happened?",
+    options: ["It overfit", "It is ready to ship"],
+    answer: "It overfit",
+    explain: "A big gap means it memorised the training set instead of learning the pattern.",
+  },
+  {
+    id: "n-loss",
+    kind: "Training",
+    prompt: "Each gradient step moves the weights so that the loss…",
+    options: ["goes down", "goes up"],
+    answer: "goes down",
+    explain: "Gradient descent walks downhill on the loss.",
+  },
+];
+
+function rotate<T>(items: T[], seed: number) {
+  const n = items.length;
+  const k = n === 0 ? 0 : seed % n;
+  return [...items.slice(k), ...items.slice(0, k)];
+}
+
+/** A shuffled deck of quick questions drawn from every lab. */
+export function bossDeck(seed: number): BossQuestion[] {
+  const deck: BossQuestion[] = [...TEMPERATURE_FACTS, ...NEURON_FACTS];
+  GROUNDING_ROUNDS.forEach((round, r) => {
+    round.claims.forEach((claim, c) => {
+      deck.push({
+        id: `g-${r}-${c}`,
+        kind: "Fact or fiction",
+        context: round.source,
+        prompt: `Does the source back this up? “${claim.text}”`,
+        options: ["Supported", "Not in source"],
+        answer: claim.supported ? "Supported" : "Not in source",
+        explain: claim.why,
+      });
+    });
+  });
+  ATTENTION_ROUNDS.forEach((round, r) => {
+    const answer = cleanWord(round.words[round.answer]!);
+    const focus = cleanWord(round.words[round.focus]!);
+    const decoys = round.words
+      .map(cleanWord)
+      .filter((word, i) => i !== round.answer && i !== round.focus && word.length > 3 && word !== answer);
+    const options = rotate([answer, ...rotate(decoys, r * 7 + seed).slice(0, 2)], seed + r);
+    deck.push({
+      id: `a-${r}`,
+      kind: "Attention",
+      context: round.words.join(" "),
+      prompt: `What does “${focus}” lean on most?`,
+      options,
+      answer,
+      explain: round.explain,
+    });
+  });
+  PROMPT_ROUNDS.forEach((round) => {
+    round.cards
+      .filter((card) => card.tag === "trap" || round.needed.includes(card.id))
+      .forEach((card) => {
+        deck.push({
+          id: `p-${card.id}`,
+          kind: "Prompt",
+          prompt: `Prompt card: “${card.text}”`,
+          options: ["Helps", "Trap"],
+          answer: card.tag === "trap" ? "Trap" : "Helps",
+          explain: card.why,
+        });
+      });
+  });
+  // Deterministic shuffle by seed.
+  let s = seed >>> 0 || 1;
+  for (let i = deck.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+  }
+  return deck;
+}
+
+/** Damage for a hit: base 10, more on a combo. */
+export function bossDamage(combo: number) {
+  return combo >= 5 ? 20 : combo >= 3 ? 15 : 10;
+}
+
+/** A win scores 70 to 100 by lives kept. A loss scores the share of HP removed, capped below a pass. */
+export function bossScore(won: boolean, livesLeft: number, hpLeft: number) {
+  if (won) return Math.min(100, 70 + livesLeft * 10);
+  return Math.min(69, Math.round(((BOSS.hp - hpLeft) / BOSS.hp) * 69));
 }

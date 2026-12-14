@@ -4,6 +4,14 @@ import { campaignAllowed } from "./campaigns.ts";
 import {
   accuracy,
   achievements,
+  BOSS,
+  BOSS_KEY,
+  bossDamage,
+  bossDeck,
+  bossScore,
+  bossUnlocked,
+  DAILY_KEY,
+  dailyLab,
   ATTENTION_ROUNDS,
   cleanWord,
   goalMet,
@@ -162,4 +170,41 @@ describe("grounding lab", () => {
       assert.equal(scoreGrounding(round, []), Math.round(((round.claims.length - flags.length) / round.claims.length) * 100));
     });
   }
+});
+
+describe("daily lab and boss", () => {
+  it("picks a daily lab among open labs, stable for a date", () => {
+    assert.equal(dailyLab("2026-12-14", {}), "neuron");
+    const all = Object.fromEntries(LABS.map((lab) => [labKey(lab.id), { accuracy: 100 }]));
+    const a = dailyLab("2026-12-15", all);
+    assert.equal(dailyLab("2026-12-15", all), a);
+    const seen = new Set(Array.from({ length: 30 }, (_, i) => dailyLab(`2027-01-${String(i + 1).padStart(2, "0")}`, all)));
+    assert.ok(seen.size >= 3, "the daily lab should rotate");
+    assert.ok(campaignAllowed(DAILY_KEY) && campaignAllowed(BOSS_KEY));
+  });
+
+  it("opens the boss only after every lab is cleared", () => {
+    assert.equal(bossUnlocked({}), false);
+    const all = Object.fromEntries(LABS.map((lab) => [labKey(lab.id), { accuracy: lab.passAt }]));
+    assert.equal(bossUnlocked(all), true);
+  });
+
+  it("builds a valid, varied boss deck with enough questions to win", () => {
+    const deck = bossDeck(42);
+    assert.ok(deck.length >= BOSS.hp / 10 + BOSS.lives);
+    assert.equal(new Set(deck.map((q) => q.id)).size, deck.length);
+    for (const q of deck) {
+      assert.ok(q.options.includes(q.answer), q.id);
+      assert.equal(new Set(q.options).size, q.options.length, q.id);
+    }
+    assert.notDeepEqual(bossDeck(1).map((q) => q.id), bossDeck(2).map((q) => q.id));
+  });
+
+  it("scores wins and losses", () => {
+    assert.equal(bossScore(true, 3, 0), 100);
+    assert.equal(bossScore(true, 0, 0), 70);
+    assert.ok(bossScore(false, 0, 10) < 70);
+    assert.equal(bossDamage(0), 10);
+    assert.equal(bossDamage(5), 20);
+  });
 });

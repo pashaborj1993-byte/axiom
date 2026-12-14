@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getLesson } from "@/data/curriculum";
 import { authMiddleware } from "@/lib/auth/middleware";
-import { canManage } from "@/lib/org-policy";
 import type { NoteInput } from "@/lib/bank-types";
 
 function text(value: unknown, max: number) {
@@ -20,16 +19,13 @@ function dateKey(value: unknown) {
   return date;
 }
 
+/**
+ * The bank, notes and sponsor cards are shown to every learner, so editing
+ * them needs app-wide rights, not just a role in a self-made workspace.
+ */
 async function requireManager(userId: string) {
-  const { getSql } = await import("@/lib/db");
-  const sql = await getSql();
-  const rows = await sql<{ role: string }>`
-    select role from org_members where user_id = ${userId} limit 1
-  `;
-  const role = rows[0]?.role;
-  if (role !== "owner" && role !== "admin") throw new Error("Only a workspace admin can edit the bank");
-  if (!canManage(role)) throw new Error("Only a workspace admin can edit the bank");
-  return role;
+  const { requireContentAdmin } = await import("@/lib/content-admin.server");
+  await requireContentAdmin(userId, "Only the app's content admins can edit the bank");
 }
 
 export const loadLessonBank = createServerFn({ method: "POST" })

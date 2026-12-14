@@ -129,6 +129,7 @@ type Actions = {
     rewardGems: number;
     passAt: number;
   }) => LabOutcome;
+  claimDailyLab: (input: { key: string; xp: number; gems: number }) => boolean;
   applyServer: (row: LearnerSnapshot | null, userId: string) => void;
   reset: () => void;
 };
@@ -528,6 +529,19 @@ export const useProgress = create<Data & Actions>()(
           streak: streak.streak,
           streakLine: streakLine(streak.grew, streak.streak, streak.usedShield),
         };
+      },
+      claimDailyLab: ({ key, xp, gems }) => {
+        const data = get();
+        const today = localDateKey();
+        if (data.campaigns[key]?.at === today) return false;
+        set({
+          xp: data.xp + xp,
+          todayXp: (data.todayDate === today ? data.todayXp : 0) + xp,
+          todayDate: today,
+          gems: data.gems + gems,
+          campaigns: { ...data.campaigns, [key]: { accuracy: 100, at: today } },
+        });
+        return true;
       },
       applyServer: (row, userId) => {
         if (!row) {

@@ -35,10 +35,33 @@ export function playCorrect() {
 
 export function playWrong() {
   tone(196, 0.2);
+  buzz([40, 40, 40]);
 }
 
 export function playComplete() {
   tone(523, 0.1);
   tone(659, 0.12, 0.1);
   tone(784, 0.2, 0.2);
+}
+
+/** A short vibration on phones that support it. Follows the sound setting. */
+export function buzz(pattern: number | number[] = 30) {
+  try {
+    if (typeof navigator === "undefined" || !useProgress.getState().sound) return;
+    navigator.vibrate?.(pattern);
+  } catch {
+    /* haptics are optional */
+  }
+}
+
+export function playHit() {
+  tone(880, 0.06);
+  tone(1175, 0.1, 0.05);
+}
+
+export function playFanfare() {
+  tone(523, 0.12);
+  tone(659, 0.12, 0.12);
+  tone(784, 0.12, 0.24);
+  tone(1047, 0.35, 0.36);
 }
