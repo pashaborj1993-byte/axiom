@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Dumbbell, Flame, Gem, Heart, Route, UserRound, Zap } from "lucide-react";
+import { Dumbbell, Flame, FlaskConical, Gem, Heart, Route, UserRound, Zap } from "lucide-react";
+import { RankCard } from "@/components/lab-view";
 import { Mark } from "@/components/mark";
 import { Companion } from "@/components/companion";
 import { dayOfYear, displayName, formatClock } from "@/lib/format";
@@ -16,11 +17,12 @@ const TIPS = [
   "Put real power in tools and permissions, not in a polite sentence.",
 ];
 
-export type TabId = "path" | "practice" | "you";
+export type TabId = "path" | "practice" | "lab" | "you";
 
-const TABS: { id: TabId; label: "learn" | "drill" | "you"; icon: typeof Route }[] = [
+const TABS: { id: TabId; label: "learn" | "drill" | "lab" | "you"; icon: typeof Route }[] = [
   { id: "path", label: "learn", icon: Route },
   { id: "practice", label: "drill", icon: Dumbbell },
+  { id: "lab", label: "lab", icon: FlaskConical },
   { id: "you", label: "you", icon: UserRound },
 ];
 
@@ -164,6 +166,7 @@ export function Shell({
             <p className="mt-2 text-sm text-muted">Hearts are full.</p>
           )}
         </div>
+        <RankCard className="mt-4" />
         <p className="mt-4 px-1 text-sm text-pretty text-muted">{tip}</p>
       </aside>
     </div>

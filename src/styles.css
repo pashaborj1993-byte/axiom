@@ -69,6 +69,18 @@
   scale: 0.96;
 }
 
+.lab-range {
+  accent-color: var(--color-pine);
+  height: 2rem;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.lab-range:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .pad-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

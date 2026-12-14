@@ -18,6 +18,8 @@ Axiom is a bite-sized learning app that teaches the mechanisms behind AI, from "
 ## Highlights
 
 - **51 lessons in 8 units**, five exercise types, and an explanation on every answer
+- **AI Lab:** five hands-on mini-games where you run the mechanism instead of reading about it
+- **Ranks and trophies:** eight XP ranks from Curious to Axiom sage, plus ten trophies to collect
 - **Placement quiz** that skips what you already know (beginner, intermediate or advanced start)
 - **Game loop:** streaks, hearts, XP, gems, crowns, streak shields and side campaigns
 - **Three languages:** English, French and Persian (right to left)
@@ -74,6 +76,20 @@ Lessons use five exercise types: multiple choice, true or false, fill-in, matchi
 
 Twelve placement questions choose a beginner, intermediate, or advanced start. Campaigns sit off the path: word camp, spot-the-model, a holdout dare, the weekend lab, chests, a streak shield, bench day, and a legendary last call. They pay gems and XP. Some grant a streak shield.
 
+## AI Lab
+
+The Lab tab turns lessons into experiments. Each lab has rounds, a score, up to three stars, and pays XP and gems. Clearing one opens the next.
+
+| Lab | Unit | What you do |
+| --- | --- | --- |
+| Train a neuron | Learning | Move two weights and a bias (or run gradient descent) until one neuron splits spam from mail, then see its score on a holdout set |
+| Attention spotlight | Networks | Tap the word a highlighted word needs most, such as which noun “it” points to |
+| Temperature dial | Language | Turn the temperature and watch next-word odds sharpen or flatten until they hit a target |
+| Prompt workshop | Craft | Build a prompt from cards: keep task, material, format and check, drop filler and traps |
+| Fact or fiction | Judgment | Flag every claim in an assistant’s answer that the source does not support |
+
+Lab results are stored with the rest of the learner record, so no migration is needed. The math and content live in `src/data/labs.ts` and are covered by `src/data/labs.test.ts`.
+
 ## Stack
 
 - React 19, TanStack Start, Tailwind CSS 4
@@ -116,8 +132,9 @@ Google and X sign-in appear only when the auth broker for this deployment is con
 
 ```
 src/routes/          sign-in, home, lesson, auth API
-src/components/      path, placement, lesson player, profile, Quill
-src/data/            units, placement questions, campaigns
+src/components/      path, placement, lesson player, lab, profile, Quill
+src/components/labs/ the five AI Lab mini-games
+src/data/            units, placement questions, campaigns, labs, ranks
 src/lib/progress.ts  hearts, streak, XP, and the sync to the server
 src/lib/auth/        sessions and the sign-in gate
 migrations/          account tables and learner_profiles
