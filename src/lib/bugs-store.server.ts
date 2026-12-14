@@ -1,5 +1,5 @@
 import { getSql } from "@/lib/db";
-import { canManage, isOrgRole } from "@/lib/org-policy";
+import { requireContentAdmin } from "@/lib/content-admin.server";
 
 export type BugReport = {
   id: string;
@@ -10,14 +10,10 @@ export type BugReport = {
   at: string;
 };
 
+/** Reports come from every learner and carry their email, so only app-wide admins read them. */
 async function requireManager(userId: string) {
-  const sql = await getSql();
-  const rows = await sql<{ role: string }>`select role from org_members where user_id = ${userId} limit 1`;
-  const role = rows[0]?.role;
-  if (!isOrgRole(role) || !canManage(role)) {
-    throw new Error("Only an owner or admin can read reports");
-  }
-  return sql;
+  await requireContentAdmin(userId, "Only the app's content admins can read reports");
+  return getSql();
 }
 
 export async function fileBug(userId: string, message: string, page: string): Promise<{ id: string }> {

@@ -88,7 +88,13 @@ The Lab tab turns lessons into experiments. Each lab has rounds, a score, up to 
 | Prompt workshop | Craft | Build a prompt from cards: keep task, material, format and check, drop filler and traps |
 | Fact or fiction | Judgment | Flag every claim in an assistant’s answer that the source does not support |
 
+Every day one open lab is the **daily lab**: clear it for +25 bonus XP and +10 gems. Clear all five and **The Hallucination Hydra** opens, a boss battle of rapid-fire questions from every lab with a 15-second timer, three lives and combo damage. Clears, rank-ups and the boss win come with confetti, a fanfare and a short vibration on phones (the sound switch turns both off).
+
 Lab results are stored with the rest of the learner record, so no migration is needed. The math and content live in `src/data/labs.ts` and are covered by `src/data/labs.test.ts`.
+
+## Who can edit shared content
+
+The lesson bank, field notes, sponsor cards and the bug inbox reach every learner, so a workspace role alone does not unlock them (anyone can open a workspace). Set `AXIOM_CONTENT_ADMINS` to a comma-separated list of emails to name the people who can. Without it, the owners and admins of the oldest workspace, the one the operator opened first, keep access.
 
 ## Stack
 
